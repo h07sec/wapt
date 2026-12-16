@@ -1,20 +1,31 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import type { Express } from 'express';
 import request from 'supertest';
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { resetAllDatabases } from '../database/db.ts';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { reloadUploadBlobs, resetAllDatabases } from '../database/db.ts';
 import { createApp } from '../server/app.ts';
 import { WEAK_JWT_SECRET, signJwtHs256 } from '../shared/security.ts';
 
 describe('VulnLab Multi-Target WAPT Suite', () => {
   let app: Express;
+  const uploadTestDir = path.join(os.tmpdir(), `vulnlab-upload-tests-${process.pid}`);
 
   beforeAll(async () => {
+    process.env.VULNLAB_UPLOAD_DIR = uploadTestDir;
+    fs.rmSync(uploadTestDir, { recursive: true, force: true });
     app = createApp();
     await resetAllDatabases();
   });
 
   beforeEach(async () => {
     await resetAllDatabases();
+  });
+
+  afterAll(() => {
+    fs.rmSync(uploadTestDir, { recursive: true, force: true });
+    delete process.env.VULNLAB_UPLOAD_DIR;
   });
 
   describe('Control Panel & Health APIs', () => {
@@ -340,6 +351,33 @@ describe('VulnLab Multi-Target WAPT Suite', () => {
           contentType: 'image/svg+xml',
         });
       expect(svgUploadImp.status).toBe(400);
+    });
+
+    it('persists an uploaded file and makes it available after an in-process reload', async () => {
+      const png = Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+        'base64',
+      );
+      const upload = await request(app)
+        .post('/api/targets/media/upload')
+        .set('X-Security-Level', 'low')
+        .attach('file', png, { filename: 'restart-check.png', contentType: 'image/png' });
+
+      expect(upload.status).toBe(201);
+      expect(fs.existsSync(path.join(uploadTestDir, `${upload.body.id}.json`))).toBe(true);
+
+      reloadUploadBlobs();
+
+      const listing = await request(app)
+        .get('/api/targets/media/files')
+        .set('X-Security-Level', 'low');
+      expect(listing.status).toBe(200);
+      expect(listing.body.files.some((file: { id: string }) => file.id === upload.body.id)).toBe(true);
+
+      const retrieved = await request(app)
+        .get(upload.body.downloadUrl)
+        .set('X-Security-Level', 'low');
+      expect(retrieved.status).toBe(200);
     });
   });
 
