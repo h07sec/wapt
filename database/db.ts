@@ -36,12 +36,27 @@ function getUploadStorageDir(): string {
     : path.resolve(process.cwd(), 'data/uploads');
 }
 
+function assertSafeUploadStorageDir(dir: string): void {
+  const resolved = path.resolve(dir);
+  const root = path.parse(resolved).root;
+  const dbPath = getDbFilePath();
+  if (
+    resolved === root ||
+    resolved === path.resolve(process.cwd()) ||
+    path.basename(resolved) !== 'uploads' ||
+    (dbPath && (resolved === path.dirname(dbPath) || dbPath.startsWith(`${resolved}${path.sep}`)))
+  ) {
+    throw new Error('Upload storage must be a dedicated uploads directory, separate from the database and application root');
+  }
+}
+
 /** Load persisted training uploads once per process. Uploaded content is data only;
  * it is never imported or executed by the VulnLab Node process. */
 export function loadUploadBlobs(): void {
   if (uploadBlobsLoaded) return;
   uploadBlobsLoaded = true;
   const dir = getUploadStorageDir();
+  assertSafeUploadStorageDir(dir);
   if (!fs.existsSync(dir)) return;
 
   for (const name of fs.readdirSync(dir)) {
@@ -59,6 +74,7 @@ export function loadUploadBlobs(): void {
         typeof raw.shareToken !== 'string' ||
         typeof raw.isPublic !== 'boolean' ||
         typeof raw.size !== 'number' ||
+        raw.size < 0 || raw.size > 512 * 1024 ||
         typeof raw.dataBase64 !== 'string' ||
         typeof raw.uploadedAt !== 'string'
       ) continue;
@@ -88,6 +104,7 @@ export function persistUploadBlob(blob: InMemoryUploadBlob): void {
     throw new Error('Invalid upload identifier');
   }
   const dir = getUploadStorageDir();
+  assertSafeUploadStorageDir(dir);
   fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
   const destination = path.join(dir, `${blob.id}.json`);
   const temporary = `${destination}.tmp`;
@@ -110,6 +127,7 @@ export function reloadUploadBlobs(): void {
 export function resetUploadBlobs(): void {
   uploadBlobStore.clear();
   const dir = getUploadStorageDir();
+  assertSafeUploadStorageDir(dir);
   fs.rmSync(dir, { recursive: true, force: true });
   uploadBlobsLoaded = true;
 }
