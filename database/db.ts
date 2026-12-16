@@ -25,6 +25,89 @@ export interface InMemoryUploadBlob {
 
 export const uploadBlobStore = new Map<string, InMemoryUploadBlob>();
 
+let uploadBlobsLoaded = false;
+
+function getUploadStorageDir(): string {
+  const configured = process.env.VULNLAB_UPLOAD_DIR?.trim();
+  if (configured) return path.resolve(configured);
+  const dbPath = getDbFilePath();
+  return dbPath
+    ? path.join(path.dirname(dbPath), 'uploads')
+    : path.resolve(process.cwd(), 'data/uploads');
+}
+
+/** Load persisted training uploads once per process. Uploaded content is data only;
+ * it is never imported or executed by the VulnLab Node process. */
+export function loadUploadBlobs(): void {
+  if (uploadBlobsLoaded) return;
+  uploadBlobsLoaded = true;
+  const dir = getUploadStorageDir();
+  if (!fs.existsSync(dir)) return;
+
+  for (const name of fs.readdirSync(dir)) {
+    if (!/^[a-zA-Z0-9_-]+\\.json$/.test(name)) continue;
+    try {
+      const raw = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8')) as Record<string, unknown>;
+      if (
+        typeof raw.id !== 'string' ||
+        typeof raw.target !== 'string' ||
+        (raw.target !== 'media' && raw.target !== 'social') ||
+        typeof raw.originalName !== 'string' ||
+        typeof raw.storedName !== 'string' ||
+        typeof raw.declaredMime !== 'string' ||
+        typeof raw.detectedType !== 'string' ||
+        typeof raw.shareToken !== 'string' ||
+        typeof raw.isPublic !== 'boolean' ||
+        typeof raw.size !== 'number' ||
+        typeof raw.dataBase64 !== 'string' ||
+        typeof raw.uploadedAt !== 'string'
+      ) continue;
+
+      uploadBlobStore.set(raw.id, {
+        id: raw.id,
+        target: raw.target,
+        ownerUsername: typeof raw.ownerUsername === 'string' ? raw.ownerUsername : 'guest',
+        originalName: raw.originalName,
+        storedName: raw.storedName,
+        declaredMime: raw.declaredMime,
+        detectedType: raw.detectedType,
+        shareToken: raw.shareToken,
+        isPublic: raw.isPublic,
+        size: raw.size,
+        data: Buffer.from(raw.dataBase64, 'base64'),
+        uploadedAt: raw.uploadedAt,
+      });
+    } catch {
+      // Ignore a corrupt metadata entry rather than preventing the lab from starting.
+    }
+  }
+}
+
+export function persistUploadBlob(blob: InMemoryUploadBlob): void {
+  if (!/^[a-zA-Z0-9_-]+$/.test(blob.id)) {
+    throw new Error('Invalid upload identifier');
+  }
+  const dir = getUploadStorageDir();
+  fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+  const destination = path.join(dir, `${blob.id}.json`);
+  const temporary = `${destination}.tmp`;
+  const metadata = {
+    ...blob,
+    data: undefined,
+    dataBase64: blob.data.toString('base64'),
+  };
+  fs.writeFileSync(temporary, JSON.stringify(metadata), { mode: 0o600 });
+  fs.renameSync(temporary, destination);
+  uploadBlobStore.set(blob.id, blob);
+}
+
+export function resetUploadBlobs(): void {
+  uploadBlobStore.clear();
+  const dir = getUploadStorageDir();
+  fs.rmSync(dir, { recursive: true, force: true });
+  uploadBlobsLoaded = true;
+}
+
 export interface PlatformRuntimeState {
   // Banking
   bankResetOtps: Map<string, string>;
