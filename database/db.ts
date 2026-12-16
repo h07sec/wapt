@@ -101,6 +101,12 @@ export function persistUploadBlob(blob: InMemoryUploadBlob): void {
   uploadBlobStore.set(blob.id, blob);
 }
 
+export function reloadUploadBlobs(): void {
+  uploadBlobStore.clear();
+  uploadBlobsLoaded = false;
+  loadUploadBlobs();
+}
+
 export function resetUploadBlobs(): void {
   uploadBlobStore.clear();
   const dir = getUploadStorageDir();
