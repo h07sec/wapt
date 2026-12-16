@@ -1,0 +1,27 @@
+services:
+  vulnlab:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: vulnlab-wapt
+    ports:
+      # Localhost-only binding: never expose intentionally vulnerable training targets externally
+      - "127.0.0.1:3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - HOST=0.0.0.0
+      - VULNLAB_DB_PATH=/app/data/vulnlab.sqlite
+    volumes:
+      - vulnlab-data:/app/data
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+volumes:
+  vulnlab-data:
