@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import path from 'node:path';
 import { Router, type Request, type Response } from 'express';
 import multer from 'multer';
-import { getDb, uploadBlobStore } from '../../database/db.ts';
+import { getDb, persistUploadBlob, uploadBlobStore } from '../../database/db.ts';
 import { detectMagicBytes, getRequestLevel, signValue, verifySignedValue } from '../../shared/security.ts';
 import { PUBLIC_DOCS_ROOT, SYNTHETIC_FS } from '../../shared/syntheticEnv.ts';
 import type { SecurityLevel } from '../../shared/types.ts';
@@ -179,7 +179,7 @@ router.post('/upload', mediaUpload.single('file'), async (req: Request, res: Res
       : `share-${1003 + uploadBlobStore.size}`;
   const storedName = level === 'impossible' ? `${crypto.randomUUID()}${magic!.ext}` : file.originalname;
 
-  uploadBlobStore.set(id, {
+  persistUploadBlob({
     id,
     target: 'media',
     ownerUsername: user?.username ?? 'guest',
