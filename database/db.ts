@@ -45,7 +45,7 @@ export function loadUploadBlobs(): void {
   if (!fs.existsSync(dir)) return;
 
   for (const name of fs.readdirSync(dir)) {
-    if (!/^[a-zA-Z0-9_-]+\\.json$/.test(name)) continue;
+    if (!/^[a-zA-Z0-9_-]+\.json$/.test(name)) continue;
     try {
       const raw = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8')) as Record<string, unknown>;
       if (
@@ -145,6 +145,7 @@ async function ensureSqlJs(): Promise<SqlJsStatic> {
 }
 
 export async function getDb(): Promise<Database> {
+  loadUploadBlobs();
   if (sharedDb) return sharedDb;
   const SQL = await ensureSqlJs();
   const dbPath = getDbFilePath();
@@ -191,6 +192,7 @@ export async function resetAllDatabases(): Promise<void> {
   if (dbPath && fs.existsSync(dbPath)) {
     fs.unlinkSync(dbPath);
   }
+  resetUploadBlobs();
   await getDb();
   seedInMemoryExtras();
 }
