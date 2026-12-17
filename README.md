@@ -1,6 +1,6 @@
 # VulnLab — Multi-Target WAPT Training Environment
 
-VulnLab is an isolated, local-first Web Application Penetration Testing (WAPT) platform featuring a DVWA-inspired **Control Panel (`/`)** and **six independent, realistic target web applications (`/target/*`)** covering OWASP Top 10 (2025) and OWASP API Security Top 10 (2023).
+VulnLab is an isolated, local-first Web Application Penetration Testing (WAPT) platform. It includes a DVWA-inspired learning/control panel with six fictional in-app practice scenarios, plus a **Targets** launcher for five separate upstream training environments: DVWA, OWASP Juice Shop, OWASP WebGoat, OWASP Mutillidae II, and Metasploitable 2.
 
 > **Security Notice**: This environment intentionally implements genuine vulnerable web behaviors for authorized local training. Run it **only on localhost** inside an isolated container or local dev environment. Never expose VulnLab on internet-facing networks.
 
@@ -14,6 +14,19 @@ VulnLab is an isolated, local-first Web Application Penetration Testing (WAPT) p
    - **CloudVault Media (`/target/media`)** — File upload MIME/extension/SVG XSS, predictable share tokens, path traversal/LFI & XXE inside Synthetic VFS, synthetic command-injection concepts.
    - **Meridian People (`/target/hr`)** — LDAP injection, payroll IDOR, mass assignment, broken access control, sandboxed SSTI, debug info disclosure.
    - **StrataDev Cloud (`/target/api`)** — OWASP API1 BOLA, API2 JWT (`alg=none` & weak secret), API3 BOPLA, API4 rate-limit/resource consumption, API5 BFLA, API7 SSRF (Synthetic Network), API8 CORS reflection & CL.TE smuggling concepts.
+
+
+## Independent Target Range
+
+The **Targets** page launches the original upstream applications as separate environments:
+
+- **DVWA** — PHP web vulnerability training.
+- **OWASP Juice Shop** — modern web application security challenges.
+- **OWASP WebGoat** — guided security lessons.
+- **OWASP Mutillidae II** — broad web security practice application.
+- **Metasploitable 2** — separate vulnerable Linux VM; run it on the ThinkPad using a host-only network, not as a Pi container.
+
+The target services are defined separately in `docker-compose.targets.yml`. Follow [the target deployment guide](docs/targets-deployment.md) for startup, SSH tunnelling, VM networking, architecture notes, and reset instructions. All target ports bind to host loopback only.
 
 ## Quick Start (Docker Compose)
 
