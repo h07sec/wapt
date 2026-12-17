@@ -18,7 +18,7 @@ Keep the existing VulnLab React/Express control panel, progress, challenges, hin
 
 - **Raspberry Pi 5 / DietPi:** host VulnLab and the container-based web targets where their images support ARM64.
 - **ThinkPad VM:** run Metasploitable 2 as a separate virtual machine. It is an old x86 virtual appliance and should not be assumed to run natively or efficiently as a Pi container.
-- **Control plane:** central VulnLab homepage lists all five targets, describes their learning focus, and provides launch links and availability status.
+- **Control plane:** the VulnLab Targets page lists all five targets, explains their learning focus, and provides launch links. Current cards are launch directories, not live health checks or container start/stop controls.
 - **Target plane:** each target runs its own upstream application/runtime and its own data/reset boundary. Do not recreate their vulnerabilities in VulnLab's Node process.
 - **Access:** home-LAN only. Bind published target ports to loopback or a trusted private interface and access remotely through SSH tunnelling. Do not expose vulnerable targets to the public internet.
 
@@ -45,37 +45,37 @@ Keep the existing VulnLab React/Express control panel, progress, challenges, hin
 - Command-injection exercises use a synthetic dispatcher and must not execute arbitrary host commands.
 - Existing Docker Compose binds the control panel to host loopback and uses a persistent volume for the SQLite database.
 
-## Implementation phases
+## Implementation phases and status
 
 ### Phase 1 — Stabilize the existing control panel
-- Validate the current storage and upload-persistence changes.
-- Run lint, tests, production build, and an ARM64 container build.
-- Keep the existing UI and challenge functionality intact.
+- [x] Add durable upload storage and persistence test coverage.
+- [x] Keep the existing UI and challenge functionality intact.
+- [ ] Complete CI tests, production build, and ARM64 container validation.
 
 ### Phase 2 — Add the target catalog and launcher
-- Add exactly the five targets listed above to the VulnLab homepage.
-- Show a short description, runtime type, access URL, and health/availability state.
-- Do not display a target as ready until its service is actually healthy.
-- Provide start/stop/reset guidance without exposing Docker control to target containers.
+- [x] Add exactly the five agreed targets to the VulnLab Targets page.
+- [x] Show each target's purpose, runtime category, and local launch URL or VM connection field.
+- [ ] Add live health checks; current cards do not claim a service is healthy.
+- [ ] Add start/stop/reset controls only through a separately secured control-plane mechanism.
 
-### Phase 3 — Deploy container-based web targets
-- Add isolated services for DVWA, Juice Shop, WebGoat, and Mutillidae II using maintained upstream images or documented upstream deployment methods.
-- Verify image architecture compatibility before enabling each service on Raspberry Pi 5.
-- Assign non-conflicting local-only ports and document them.
-- Keep each target's data and reset operation independent.
+### Phase 3 — Add isolated web-target deployment definitions
+- [x] Add a separate Compose overlay for DVWA, Juice Shop, WebGoat, and Mutillidae II.
+- [x] Bind published ports to host loopback, use separate internal networks, and set resource limits.
+- [x] Document target ports, SSH tunnelling, and architecture caveats.
+- [ ] Validate the merged Compose file and pull/run all four services on the actual Raspberry Pi.
+- [ ] Verify target-specific reset behaviour and image architecture. Mutillidae ARM64 support is not assumed.
 
 ### Phase 4 — Integrate Metasploitable 2
-- Treat Metasploitable 2 as a separate VM, not a Dockerized web app.
-- Provide a connection/status card in VulnLab with the VM's lab-only address/port details supplied by the user.
-- Use an isolated host-only network between the ThinkPad VM and the authorized lab clients.
-- Do not assume the VM is running on the Pi.
+- [x] Add a launcher field for the VM's host-only IPv4 address.
+- [x] Document separate ThinkPad VM deployment and host-only networking.
+- [ ] Import/start the VM and verify connectivity from the user's workstation.
 
 ### Phase 5 — Acceptance
-- Test each target from the ThinkPad browser or lab tools through the intended private connection.
-- Verify service isolation, health status, persistence and reset behaviour.
-- Verify all published ports are private and no vulnerable target is internet-facing.
-- Run lint, tests, build and Raspberry Pi 5 ARM64 deployment checks.
-- Document installation, startup, shutdown, reset, troubleshooting and target-specific licensing/attribution.
+- [ ] Test each target from the ThinkPad browser or lab tools through the intended private connection.
+- [ ] Verify service isolation, persistence, and reset behaviour.
+- [ ] Verify all published ports are private and no vulnerable target is internet-facing.
+- [ ] Run lint, tests, build, Compose validation, and Raspberry Pi 5 ARM64 deployment checks.
+- [ ] Document final installation, startup, shutdown, reset, troubleshooting, and target-specific licensing/attribution.
 
 ## Non-goals
 
