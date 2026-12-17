@@ -1,0 +1,133 @@
+# Independent vulnerable targets for the VulnLab home lab.
+# Start alongside the main stack:
+# docker compose -f docker-compose.yml -f docker-compose.targets.yml up -d
+#
+# Every published port is bound to host loopback. Use SSH port forwarding
+# from your workstation; do not change these bindings to 0.0.0.0.
+
+services:
+  dvwa:
+    image: ghcr.io/digininja/dvwa:latest
+    pull_policy: always
+    depends_on:
+      - dvwa-db
+    environment:
+      DB_SERVER: dvwa-db
+    ports:
+      - "127.0.0.1:4280:80"
+    networks:
+      - dvwa-net
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 128
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  dvwa-db:
+    image: mariadb:10
+    environment:
+      MYSQL_ROOT_PASSWORD: "dvwa"
+      MYSQL_DATABASE: dvwa
+      MYSQL_USER: dvwa
+      MYSQL_PASSWORD: "p@ssw0rd"
+    volumes:
+      - dvwa-db-data:/var/lib/mysql
+    networks:
+      - dvwa-net
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 128
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  juice-shop:
+    image: bkimminich/juice-shop:latest
+    ports:
+      - "127.0.0.1:3001:3000"
+    networks:
+      - juice-net
+    mem_limit: 1g
+    cpus: 1.5
+    pids_limit: 192
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  webgoat:
+    image: webgoat/webgoat:latest
+    ports:
+      - "127.0.0.1:8084:8080"
+      - "127.0.0.1:9091:9090"
+    networks:
+      - webgoat-net
+    mem_limit: 1g
+    cpus: 1.5
+    pids_limit: 192
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  mutillidae:
+    image: webpwnized/mutillidae:www
+    depends_on:
+      - mutillidae-db
+      - mutillidae-ldap
+    ports:
+      - "127.0.0.1:8083:80"
+    networks:
+      - mutillidae-data
+      - mutillidae-ldap-net
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 128
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  mutillidae-db:
+    image: webpwnized/mutillidae:database
+    networks:
+      mutillidae-data:
+        aliases:
+          - database
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 128
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  mutillidae-ldap:
+    image: webpwnized/mutillidae:ldap
+    volumes:
+      - mutillidae-ldap-data:/var/lib/ldap
+      - mutillidae-ldap-config:/etc/ldap/slapd.d
+    networks:
+      mutillidae-ldap-net:
+        aliases:
+          - directory
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 96
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+volumes:
+  dvwa-db-data:
+  mutillidae-ldap-data:
+  mutillidae-ldap-config:
+
+networks:
+  dvwa-net:
+    internal: true
+  juice-net:
+    internal: true
+  webgoat-net:
+    internal: true
+  mutillidae-data:
+    internal: true
+  mutillidae-ldap-net:
+    internal: true
