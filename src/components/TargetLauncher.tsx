@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 type TargetCardProps = {
   name: string;
@@ -7,11 +7,13 @@ type TargetCardProps = {
   topics: string[];
   port?: number;
   note?: string;
+  hostName?: string;
+  urlOverride?: string;
 };
 
-function TargetCard({ name, category, description, topics, port, note }: TargetCardProps) {
+function TargetCard({ name, category, description, topics, port, note, hostName, urlOverride }: TargetCardProps) {
   const host = window.location.hostname || '127.0.0.1';
-  const url = port ? `http://${host}:${port}` : undefined;
+  const url = urlOverride || (port ? `http://${hostName || host}:${port}` : undefined);
 
   return (
     <article className="rounded-lg border border-slate-700 bg-slate-900 p-5 flex flex-col gap-3 shadow-lg">
@@ -50,6 +52,11 @@ function TargetCard({ name, category, description, topics, port, note }: TargetC
 }
 
 export default function TargetLauncher() {
+  const [metasploitableIp, setMetasploitableIp] = useState('');
+  const octets = metasploitableIp.trim().split('.');
+  const validMetasploitableIp = octets.length === 4 && octets.every((part) => /^\\d{1,3}$/.test(part) && Number(part) >= 0 && Number(part) <= 255);
+  const metasploitableUrl = validMetasploitableIp ? `http://${metasploitableIp.trim()}` : undefined;
+
   return (
     <section className="space-y-6">
       <div className="rounded-lg border border-cyan-900 bg-slate-950 p-5">
@@ -93,14 +100,36 @@ export default function TargetLauncher() {
           description="Explore a deliberately vulnerable PHP application with a broad set of web security exercises."
           topics={['OWASP vulnerabilities', 'PHP', 'Authentication', 'Input handling']}
           port={8083}
+          hostName="mutillidae.localhost"
         />
         <TargetCard
           name="Metasploitable 2"
           category="Vulnerable Linux virtual machine"
           description="A separate vulnerable Linux VM for practising network enumeration and service security in an isolated lab."
           topics={['Linux services', 'Network security', 'Service enumeration', 'VM lab']}
-          note="VM target — configure its host-only IP in your VM, then connect to that IP from your lab tools."
+          urlOverride={metasploitableUrl}
+          note="Enter the VM's isolated host-only IP below to enable its web interface link."
         />
+      </div>
+      <div className="rounded-lg border border-slate-700 bg-slate-900 p-4">
+        <label htmlFor="metasploitable-ip" className="block text-sm font-semibold text-white">Metasploitable 2 host-only IP</label>
+        <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+          <input
+            id="metasploitable-ip"
+            inputMode="decimal"
+            autoComplete="off"
+            value={metasploitableIp}
+            onChange={(event) => setMetasploitableIp(event.target.value)}
+            placeholder="Example: 192.168.56.101"
+            className="min-w-0 flex-1 rounded-md border border-slate-600 bg-slate-950 px-3 py-2 font-mono text-sm text-white placeholder:text-slate-500"
+          />
+          {metasploitableUrl ? (
+            <a href={metasploitableUrl} target="_blank" rel="noopener noreferrer" className="rounded-md bg-cyan-400 px-4 py-2 text-center text-sm font-bold text-slate-950 hover:bg-cyan-300">Open VM web page</a>
+          ) : (
+            <span className="rounded-md bg-slate-800 px-4 py-2 text-center text-sm text-slate-400">Enter a valid IPv4 address</span>
+          )}
+        </div>
+        <p className="mt-2 text-xs leading-5 text-slate-400">This address is only for the isolated VM network. Do not use a bridged/public-facing adapter.</p>
       </div>
       <p className="text-xs leading-5 text-slate-400">
         Web target links use the same hostname as this VulnLab page. If you access VulnLab through an SSH tunnel,
