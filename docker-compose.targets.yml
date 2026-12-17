@@ -27,10 +27,10 @@ services:
   dvwa-db:
     image: mariadb:10
     environment:
-      MYSQL_ROOT_PASSWORD: "vulnlab-local-root"
+      MYSQL_ROOT_PASSWORD: "dvwa"
       MYSQL_DATABASE: dvwa
       MYSQL_USER: dvwa
-      MYSQL_PASSWORD: "vulnlab-local-dvwa"
+      MYSQL_PASSWORD: "p@ssw0rd"
     volumes:
       - dvwa-db-data:/var/lib/mysql
     networks:
