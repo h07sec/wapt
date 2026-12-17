@@ -89,7 +89,9 @@ services:
   mutillidae-db:
     image: webpwnized/mutillidae:database
     networks:
-      - mutillidae-data
+      mutillidae-data:
+        aliases:
+          - database
     mem_limit: 512m
     cpus: 1.0
     pids_limit: 128
@@ -103,7 +105,9 @@ services:
       - mutillidae-ldap-data:/var/lib/ldap
       - mutillidae-ldap-config:/etc/ldap/slapd.d
     networks:
-      - mutillidae-ldap-net
+      mutillidae-ldap-net:
+        aliases:
+          - directory
     mem_limit: 256m
     cpus: 0.5
     pids_limit: 96
