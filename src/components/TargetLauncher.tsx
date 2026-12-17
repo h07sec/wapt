@@ -54,7 +54,7 @@ function TargetCard({ name, category, description, topics, port, note, hostName,
 export default function TargetLauncher() {
   const [metasploitableIp, setMetasploitableIp] = useState('');
   const octets = metasploitableIp.trim().split('.');
-  const validMetasploitableIp = octets.length === 4 && octets.every((part) => /^\\d{1,3}$/.test(part) && Number(part) >= 0 && Number(part) <= 255);
+  const validMetasploitableIp = octets.length === 4 && octets.every((part) => /^\d{1,3}$/.test(part) && Number(part) >= 0 && Number(part) <= 255);
   const metasploitableUrl = validMetasploitableIp ? `http://${metasploitableIp.trim()}` : undefined;
 
   return (
