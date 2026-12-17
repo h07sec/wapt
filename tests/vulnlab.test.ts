@@ -10,7 +10,7 @@ import { WEAK_JWT_SECRET, signJwtHs256 } from '../shared/security.ts';
 
 describe('VulnLab Multi-Target WAPT Suite', () => {
   let app: Express;
-  const uploadTestDir = path.join(os.tmpdir(), `vulnlab-upload-tests-${process.pid}`);
+  const uploadTestDir = path.join(os.tmpdir(), `vulnlab-upload-tests-${process.pid}`, 'uploads');
 
   beforeAll(async () => {
     process.env.VULNLAB_UPLOAD_DIR = uploadTestDir;
