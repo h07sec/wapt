@@ -69,56 +69,8 @@ services:
       - no-new-privileges:true
     restart: unless-stopped
 
-  mutillidae:
-    image: webpwnized/mutillidae:www
-    depends_on:
-      - mutillidae-db
-      - mutillidae-ldap
-    ports:
-      - "127.0.0.1:8083:80"
-    networks:
-      - mutillidae-data
-      - mutillidae-ldap-net
-    mem_limit: 512m
-    cpus: 1.0
-    pids_limit: 128
-    security_opt:
-      - no-new-privileges:true
-    restart: unless-stopped
-
-  mutillidae-db:
-    image: webpwnized/mutillidae:database
-    networks:
-      mutillidae-data:
-        aliases:
-          - database
-    mem_limit: 512m
-    cpus: 1.0
-    pids_limit: 128
-    security_opt:
-      - no-new-privileges:true
-    restart: unless-stopped
-
-  mutillidae-ldap:
-    image: webpwnized/mutillidae:ldap
-    volumes:
-      - mutillidae-ldap-data:/var/lib/ldap
-      - mutillidae-ldap-config:/etc/ldap/slapd.d
-    networks:
-      mutillidae-ldap-net:
-        aliases:
-          - directory
-    mem_limit: 256m
-    cpus: 0.5
-    pids_limit: 96
-    security_opt:
-      - no-new-privileges:true
-    restart: unless-stopped
-
 volumes:
   dvwa-db-data:
-  mutillidae-ldap-data:
-  mutillidae-ldap-config:
 
 networks:
   dvwa-net:
@@ -126,8 +78,4 @@ networks:
   juice-net:
     internal: true
   webgoat-net:
-    internal: true
-  mutillidae-data:
-    internal: true
-  mutillidae-ldap-net:
     internal: true
