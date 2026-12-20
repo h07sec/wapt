@@ -1,0 +1,63 @@
+# Mutillidae II for the x86_64 ThinkPad (not the ARM64 Raspberry Pi).
+# Run from the repository root on the ThinkPad with Docker Desktop/Engine:
+# docker compose -f docker-compose.mutillidae.yml up -d
+#
+# Published only on host loopback. Open http://mutillidae.localhost:8083
+# from a browser running on the ThinkPad.
+
+services:
+  mutillidae:
+    image: webpwnized/mutillidae:www
+    depends_on:
+      - mutillidae-db
+      - mutillidae-ldap
+    ports:
+      - "127.0.0.1:8083:80"
+    networks:
+      - mutillidae-data
+      - mutillidae-ldap-net
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 128
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  mutillidae-db:
+    image: webpwnized/mutillidae:database
+    networks:
+      mutillidae-data:
+        aliases:
+          - database
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 128
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  mutillidae-ldap:
+    image: webpwnized/mutillidae:ldap
+    volumes:
+      - mutillidae-ldap-data:/var/lib/ldap
+      - mutillidae-ldap-config:/etc/ldap/slapd.d
+    networks:
+      mutillidae-ldap-net:
+        aliases:
+          - directory
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 96
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+volumes:
+  mutillidae-ldap-data:
+  mutillidae-ldap-config:
+
+networks:
+  mutillidae-data:
+    internal: true
+  mutillidae-ldap-net:
+    internal: true
