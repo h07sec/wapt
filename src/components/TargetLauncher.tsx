@@ -97,7 +97,7 @@ export default function TargetLauncher() {
         <TargetCard
           name="OWASP Mutillidae II"
           category="Web security practice"
-          description="Explore a deliberately vulnerable PHP application with a broad set of web security exercises."
+          description="Explore a deliberately vulnerable PHP application with a broad set of web security exercises. This AMD64-only target runs on the ThinkPad, not the Raspberry Pi."
           topics={['OWASP vulnerabilities', 'PHP', 'Authentication', 'Input handling']}
           port={8083}
           hostName="mutillidae.localhost"
