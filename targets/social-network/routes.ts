@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import path from 'node:path';
 import { Router, type Request, type Response } from 'express';
 import multer from 'multer';
-import { getDb, persistDb, rowsFromExec, uploadBlobStore } from '../../database/db.ts';
+import { getDb, persistDb, persistUploadBlob, rowsFromExec, uploadBlobStore } from '../../database/db.ts';
 import {
   detectMagicBytes,
   escapeHtml,
@@ -357,7 +357,7 @@ socialApiRouter.post('/avatar', avatarUpload.single('file'), async (req: Request
   }
 
   const id = `avatar-${crypto.randomBytes(4).toString('hex')}`;
-  uploadBlobStore.set(id, {
+  persistUploadBlob({
     id,
     target: 'social',
     ownerUsername: user?.username ?? 'guest',

@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import type { SecurityLevel } from '../shared/types';
 import VulnerabilityPractice from './components/VulnerabilityPractice';
+import TargetLauncher from './components/TargetLauncher';
 import { DVWA_MODULES, DVWA_SIDEBAR_GROUPS, type DvwaModuleId } from './data/dvwaModules';
 
-type TopPage = 'home' | 'instructions' | 'setup' | 'security' | 'about' | 'vulnerability';
+type TopPage = 'home' | 'targets' | 'instructions' | 'setup' | 'security' | 'about' | 'vulnerability';
 
 function readCookieLevel(): SecurityLevel {
   const match = document.cookie.match(/(?:^|;\s*)vulnlab_level=([^;]+)/);
@@ -99,6 +100,7 @@ export default function App() {
 
   const topNavItems: Array<{ id: TopPage; label: string }> = [
     { id: 'home', label: 'Home' },
+    { id: 'targets', label: 'Targets' },
     { id: 'instructions', label: 'Instructions' },
     { id: 'setup', label: 'Setup / Reset DB' },
     { id: 'security', label: 'Security' },
@@ -203,6 +205,8 @@ export default function App() {
               </div>
             </div>
           )}
+
+          {topPage === 'targets' && <TargetLauncher />}
 
           {topPage === 'instructions' && (
             <div className="space-y-3 text-xs text-gray-800 max-w-3xl">
